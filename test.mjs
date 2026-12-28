@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';import{audit,DEMO,parseCSV,csv,columns}from './engine.mjs';
+const result=audit(DEMO,{threshold:3.5,cutoff:'2026-12-13'});
+assert.equal(result.review,8);assert.equal(result.models.size,2);assert.equal(result.flagged,4);assert.equal(result.high,1);
+assert.equal(result.findings.find(r=>r.entity==='Account E').reasons.length,3);
+assert(result.findings.find(r=>r.entity==='Rule configuration'&&r.date==='2026-12-15').reasons.some(r=>r.code==='After cutoff'));
+assert.deepEqual(parseCSV(csv(DEMO,columns)),DEMO);
+assert.throws(()=>parseCSV('x,y\n1,2'),/Required columns/);
+assert.equal(audit(DEMO,{threshold:8,cutoff:''}).flagged,3);
+assert.equal(audit([{date:'2026-12-15',entity:'x',metric:'a',previous:'1',current:'2',approval:'unknown',set:'review'}]).findings[0].severity,2);
+console.log('All engine assertions passed', {review:result.review,flagged:result.flagged,high:result.high,models:result.models.size});
